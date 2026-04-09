@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster Dark</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+  :root{
+    --primary:#7c3aed;
+    --primary-dark:#5b21b6;
+    --secondary:#f59e0b;
+    --success:#10b981;
+    --danger:#ef4444;
+    --dark:#121212;
+    --light:#1f1f1f;
+    --gray:#9ca3af;
+    --border:#374151;
+  }
+  body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:white;min-height:100vh;padding:20px;}
+  .app-container{max-width:1000px;margin:0 auto;}
+  .screen{background:var(--light);border-radius:20px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5);animation:fadeUp 0.5s ease-out;}
+  .hidden{display:none;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .app-header{text-align:center;margin-bottom:30px;}
+  .app-title{font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .app-subtitle{color:var(--gray);margin-top:5px;font-weight:400;}
+  .btn{padding:12px 24px;border:none;border-radius:10px;font-weight:600;cursor:pointer;transition:0.3s;position:relative;overflow:hidden;margin:3px;}
+  .btn-primary{background:var(--primary);color:white;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-secondary{background:var(--light);color:white;border:2px solid var(--border);}
+  .btn-secondary:hover{border-color:var(--primary);}
+  .btn-danger{background:var(--danger);color:white;}
+  .dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+  .feature-card{background:var(--light);padding:25px;border-radius:16px;text-align:center;cursor:pointer;transition:0.3s;box-shadow:0 5px 20px rgba(0,0,0,0.5);}
+  .feature-card:hover{transform:translateY(-5px);}
+  .feature-icon{font-size:3rem;margin-bottom:15px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .feature-title{font-size:1.3rem;font-weight:700;margin-bottom:8px;}
+  .feature-desc{color:var(--gray);}
+  .form-section{background:var(--light);padding:20px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 20px rgba(0,0,0,0.5);}
+  .form-group{margin-bottom:20px;}
+  .form-label{display:block;margin-bottom:8px;font-weight:600;}
+  .form-control{width:100%;padding:10px;border-radius:10px;background:#121212;border:1px solid var(--border);color:white;}
+  .question-card{background:#121212;padding:20px;border-radius:12px;margin-bottom:15px;position:relative;}
+  .answer-grid{margin-top:10px;}
+  .answer-item{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+  .answer-input{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:#1f1f1f;color:white;}
+  .tests-grid{display:grid;gap:15px;margin-top:20px;}
+  .test-card{background:#1f1f1f;padding:15px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.5);}
+  .test-title{font-weight:700;margin-bottom:5px;}
+  .test-desc{color:var(--gray);margin-bottom:10px;}
+  .options-grid{display:grid;gap:10px;margin-top:15px;}
+  .option{padding:12px;background:#121212;border-radius:10px;cursor:pointer;border:1px solid var(--border);}
+  .option.selected{border-color:var(--primary);background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(245,158,11,0.2));}
+  .flex{display:flex;}
+  .justify-center{justify-content:center;}
+  .flex-wrap{flex-wrap:wrap;}
+  @media(max-width:768px){.dashboard{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Главное меню -->
+  <div class="screen" id="mainMenu">
+    <div class="app-header">
+      <h1 class="app-title">QuizMaster Dark</h1>
+      <p class="app-subtitle">Создавайте и проходите тесты</p>
+    </div>
+    <div class="dashboard">
+      <div class="feature-card" onclick="showScreen('testBuilder')">
+        <div class="feature-icon">🎨</div>
+        <h3 class="feature-title">Создать тест</h3>
+        <p class="feature-desc">Создайте тест с вопросами и вариантами</p>
+      </div>
+      <div class="feature-card" onclick="showScreen('testsList')">
+        <div class="feature-icon">🚀</div>
+        <h3 class="feature-title">Пройти тест</h3>
+        <p class="feature-desc">Выберите тест для прохождения</p>
+      </div>
+      <div class="feature-card" onclick="showScreen('resultsHistory')">
+        <div class="feature-icon">📊</div>
+        <h3 class="feature-title">Мои результаты</h3>
+        <p class="feature-desc">Просмотр истории результатов</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Конструктор тестов -->
+  <div class="screen hidden" id="testBuilder">
+    <div class="app-header">
+      <h1 class="app-title">Создание теста</h1>
+    </div>
+    <div class="form-section">
+      <div class="form-group">
+        <label class="form-label">Название теста</label>
+        <input type="text" id="testTitle" class="form-control" placeholder="Введите название теста">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Описание теста</label>
+        <textarea id="testDescription" class="form-control" rows="2" placeholder="Описание теста"></textarea>
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>Вопросы</h3>
+      <div id="questionsList"></div>
+      <button class="btn btn-secondary" onclick="addQuestion()">+ Добавить вопрос</button>
+    </div>
+    <div class="flex justify-center flex-wrap">
+      <button class="btn btn-secondary" onclick="showScreen('mainMenu')">← Назад</button>
+      <button class="btn btn-primary" onclick="saveTest()">💾 Сохранить тест</button>
+    </div>
+  </div>
+
+  <!-- Список тестов -->
+  <div class="screen hidden" id="testsList">
+    <div class="app-header"><h1 class="app-title">Доступные тесты</h1></div>
+    <div class="tests-grid" id="testsGrid"></div>
+    <div class="flex justify-center"><button class="btn btn-secondary" onclick="showScreen('mainMenu')">← Назад</button></div>
+  </div>
+
+  <!-- История результатов -->
+  <div class="screen hidden" id="resultsHistory">
+    <div class="app-header"><h1 class="app-title">История результатов</h1></div>
+    <div id="resultsList"></div>
+    <div class="flex justify-center"><button class="btn btn-secondary" onclick="showScreen('mainMenu')">← Назад</button></div>
+  </div>
+
+  <!-- Прохождение теста -->
+  <div class="screen hidden" id="quizScreen">
+    <div class="app-header"><h1 class="app-title">Прохождение теста</h1></div>
+    <div id="questionContainer">
+      <h3 id="questionText"></h3>
+      <div class="options-grid" id="answersContainer"></div>
+    </div>
+    <div class="flex justify-center flex-wrap mt-3">
+      <button class="btn btn-secondary" onclick="exitQuiz()">🚪 Выйти</button>
+      <button class="btn btn-primary" id="nextQuestionBtn" onclick="nextQuestion()" disabled>Следующий →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let tests=JSON.parse(localStorage.getItem('tests'))||[];
+let results=JSON.parse(localStorage.getItem('testResults'))||[];
+let currentTest=null,currentQuestionIndex=0,userAnswers=[];
+
+const screens={
+  mainMenu:document.getElementById('mainMenu'),
+  testBuilder:document.getElementById('testBuilder'),
+  testsList:document.getElementById('testsList'),
+  resultsHistory:document.getElementById('resultsHistory'),
+  quiz:document.getElementById('quizScreen')
+};
+
+function showScreen(name){
+  Object.values(screens).forEach(s=>s.classList.add('hidden'));
+  screens[name]?.classList.remove('hidden');
+  if(name=='testsList') loadTestsList();
+  if(name=='resultsHistory') loadResultsHistory();
+  if(name=='testBuilder' && document.getElementById('questionsList').children.length==0) addQuestion();
+}
+
+function addQuestion(){
+  const qid=Date.now();
+  const qdiv=document.createElement('div'); qdiv.className='question-card'; qdiv.dataset.id=qid;
+  qdiv.innerHTML=`
+    <input type="text" class="form-control question-text" placeholder="Вопрос">
+    <div class="answer-grid">
+      <div class="answer-item"><input type="text" class="answer-input" placeholder="Ответ 1"><input type="radio" name="correct-${qid}" value="0" checked></div>
+      <div class="answer-item"><input type="text" class="answer-input" placeholder="Ответ 2"><input type="radio" name="correct-${qid}" value="1"></div>
+      <div class="answer-item"><input type="text" class="answer-input" placeholder="Ответ 3"><input type="radio" name="correct-${qid}" value="2"></div>
+      <div class="answer-item"><input type="text" class="answer-input" placeholder="Ответ 4"><input type="radio" name="correct-${qid}" value="3"></div>
+    </div>
+    <button class="btn btn-danger" onclick="removeQuestion(${qid})">Удалить вопрос</button>
+  `;
+  document.getElementById('questionsList').appendChild(qdiv);
+}
+
+function removeQuestion(id){
+  const q=document.querySelector(`.question-card[data-id="${id}"]`);
+  q?.remove();
+}
+
+function saveTest(){
+  const title=document.getElementById('testTitle').value.trim();
+  const desc=document.getElementById('testDescription').value.trim();
+  if(!title){alert('Введите название'); return;}
+  const questions=[];
+  document.querySelectorAll('#questionsList .question-card').forEach(q=>{
+    const qText=q.querySelector('.question-text').value.trim();
+    const answers=[];
+    q.querySelectorAll('.answer-item input[type=text]').forEach(a=>answers.push(a.value.trim()));
+    const correct=parseInt(q.querySelector('.answer-item input[type=radio]:checked').value);
+    questions.push({text:qText,answers,correct});
+  });
+  const id=Date.now();
+  tests.push({id,title,description:desc,questions});
+  localStorage.setItem('tests',JSON.stringify(tests));
+  alert('Тест сохранён'); showScreen('mainMenu');
+}
+
+function loadTestsList(){
+  const grid=document.getElementById('testsGrid'); grid.innerHTML='';
+  tests.forEach(t=>{
+    const div=document.createElement('div'); div.className='test-card';
+    const title=document.createElement('div'); title.className='test-title'; title.innerText=t.title;
+    const desc=document.createElement('div'); desc.className='test-desc'; desc.innerText=t.description;
+    const startBtn=document.createElement('button'); startBtn.className='btn btn-primary'; startBtn.innerText='Пройти'; startBtn.addEventListener('click',()=>startQuiz(t.id));
+    const delBtn=document.createElement('button'); delBtn.className='btn btn-danger'; delBtn.innerText='Удалить'; delBtn.addEventListener('click',()=>deleteTest(t.id));
+    const shareBtn=document.createElement('button'); shareBtn.className='btn btn-secondary'; shareBtn.innerText='Поделиться'; shareBtn.onclick=()=>shareTest(t.id);
+    div.appendChild(title); div.appendChild(desc); div.appendChild(startBtn); div.appendChild(delBtn); div.appendChild(shareBtn);
+    grid.appendChild(div);
+  });
+}
+
+function deleteTest(id){if(confirm('Удалить тест?')){tests=tests.filter(t=>t.id!=id);localStorage.setItem('tests',JSON.stringify(tests));loadTestsList();}}
+
+function startQuiz(id){
+  currentTest=tests.find(t=>t.id==id);
+  currentQuestionIndex=0; userAnswers=[];
+  showScreen('quiz'); showQuestion();
+}
+
+function showQuestion(){
+  const q=currentTest.questions[currentQuestionIndex];
+  document.getElementById('questionText').innerText=q.text;
+  const container=document.getElementById('answersContainer'); container.innerHTML='';
+  q.answers.forEach((a,i)=>{
+    const btn=document.createElement('div'); btn.className='option'; btn.innerText=a;
+    btn.addEventListener('click',()=>{
+      userAnswers[currentQuestionIndex]=i;
+      Array.from(container.children).forEach(c=>c.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('nextQuestionBtn').disabled=false;
+    });
+    container.appendChild(btn);
+  });
+  document.getElementById('nextQuestionBtn').disabled=true;
+}
+
+function nextQuestion(){
+  currentQuestionIndex++;
+  if(currentQuestionIndex<currentTest.questions.length){showQuestion();}
+  else{finishQuiz();}
+}
+
+function finishQuiz(){
+  let correct=0;
+  currentTest.questions.forEach((q,i)=>{if(userAnswers[i]==q.correct)correct++;});
+  const perc=Math.round(correct/currentTest.questions.length*100);
+  results.push({testId:currentTest.id,date:new Date().toLocaleString(),score:perc,correct,questions:currentTest.questions,userAnswers});
+  localStorage.setItem('testResults',JSON.stringify(results));
+  alert(`Тест завершен! Ваш результат: ${perc}%`); showScreen('mainMenu');
+}
+
+function exitQuiz(){if(confirm('Выйти из теста?')) showScreen('mainMenu');}
+
+function loadResultsHistory(){
+  const container=document.getElementById('resultsList'); container.innerHTML='';
+  results.forEach(r=>{
+    const t=tests.find(tt=>tt.id==r.testId);
+    if(!t) return;
+    const div=document.createElement('div'); div.className='test-card';
+    div.innerHTML=`<div class="test-title">${t.title}</div><div class="test-desc">Дата: ${r.date} | Результат: ${r.score}%</div>`;
+    container.appendChild(div);
+  });
+}
+
+// --- Поделиться тестом ---
+function shareTest(id){
+  const t = tests.find(x=>x.id==id);
+  const encoded = btoa(encodeURIComponent(JSON.stringify(t)));
+  const url = location.origin + location.pathname + '?play=' + encoded;
+  navigator.clipboard.writeText(url);
+  alert('Ссылка скопирована!');
+}
+
+// --- Автозапуск по ссылке ---
+function autoLoadFromLink(){
+  const p = new URLSearchParams(location.search);
+  const data = p.get('play');
+  if(!data) return;
+  try{
+    const t = JSON.parse(decodeURIComponent(atob(data)));
+    currentTest = t;
+    currentQuestionIndex=0;
+    userAnswers=[];
+    showScreen('quiz');
+    showQuestion();
+  }catch(e){alert('Ошибка загрузки теста');}
+}
+
+autoLoadFromLink();
+</script>
+</body>
+</html>
